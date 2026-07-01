@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">hz inventory</string>
+    <string name="title_activity_main">hz inventory</string>
+    <string name="package_name">com.hzinventory.app</string>
+    <string name="custom_url_scheme">com.hzinventory.app</string>
+</resources>
