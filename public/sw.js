@@ -43,8 +43,12 @@ self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (event.request.method !== 'GET') return;
 
-  // Skip Convex WebSocket / API calls — never cache these
-  if (url.hostname.includes('convex') || url.pathname.startsWith('/api/')) {
+  // Skip Convex WebSocket / API calls — never cache these, EXCEPT storage (images)
+  if (url.hostname.includes('convex')) {
+    if (!url.pathname.includes('/api/storage')) {
+      return;
+    }
+  } else if (url.pathname.startsWith('/api/')) {
     return;
   }
 
@@ -71,10 +75,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For static assets (_next/static, images, fonts): cache-first
+  // For static assets (_next/static, images, fonts) OR Convex Storage Images: cache-first
+  const isConvexStorage = url.hostname.includes('convex') && url.pathname.includes('/api/storage');
   if (
     url.pathname.startsWith('/_next/static') ||
-    url.pathname.match(/\.(svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|css|js)$/)
+    url.pathname.match(/\.(svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|css|js)$/) ||
+    isConvexStorage
   ) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
