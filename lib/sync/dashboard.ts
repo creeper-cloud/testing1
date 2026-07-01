@@ -8,7 +8,7 @@
  */
 
 import { api } from "@convex/_generated/api"
-import { convex, isOnline, fetchWithCache } from "./core"
+import { convex, isOnline, offlineStorage, fetchWithCache } from "./core"
 
 // ─── Helper ─────────────────────────────────────────────────────────────────
 
@@ -28,14 +28,30 @@ function formatTimeAgo(dateString: string): string {
 
 export async function getDashboardMetrics(): Promise<any> {
   if (!isOnline()) {
-    console.log("[sync/dashboard] Offline — returning cached metrics")
-    return {
-      totalSales: 0,
-      totalRevenue: 0,
-      totalProducts: 0,
-      lowStockCount: 0,
-      lowStockProducts: [],
-      recentSales: [],
+    console.log("[sync/dashboard] Offline — computing metrics from IndexedDB cache")
+    try {
+      const products = await offlineStorage.getAll("products") as any[]
+      const receipts = await offlineStorage.getAll("receipts") as any[]
+      const lowStockProducts = products.filter((p: any) => 
+        p.is_active !== false && (p.current_stock || p.stock || 0) <= (p.min_stock_level || p.lowStockAlert || 5)
+      )
+      const totalRevenue = receipts.reduce((sum: number, r: any) => sum + (r.total || r.final_total || 0), 0)
+      return {
+        totalSales: receipts.length,
+        totalRevenue,
+        totalProducts: products.filter((p: any) => p.is_active !== false).length,
+        lowStockCount: lowStockProducts.length,
+        lowStockProducts: lowStockProducts.map((p: any) => ({
+          id: p.id || p._id,
+          name: p.name,
+          current_stock: p.current_stock || p.stock || 0,
+          min_stock_level: p.min_stock_level || p.lowStockAlert || 0,
+        })),
+        recentSales: receipts.slice(-5).reverse(),
+      }
+    } catch (e) {
+      console.warn("[sync/dashboard] Failed to read offline cache:", e)
+      return { totalSales: 0, totalRevenue: 0, totalProducts: 0, lowStockCount: 0, lowStockProducts: [], recentSales: [] }
     }
   }
 

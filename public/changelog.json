@@ -1,0 +1,13 @@
+{
+  "version": "4.1.1",
+  "date": "2026-07-01",
+  "features": [
+    "Added fully functional offline mode for Android app",
+    "Background auto-sync every 15 minutes",
+    "Fixed 'Failed to load data' offline bug",
+    "Added automatic dashboard caching"
+  ],
+  "fixes": [
+    "Fixed settings toggle bug"
+  ]
+}

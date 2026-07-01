@@ -1,7 +1,7 @@
 // IndexedDB wrapper for offline storage
 class OfflineStorage {
   private dbName = "HZShopDB"
-  private version = 4 // Incremented version for schema update
+  private version = 5 // Incremented: added deals store
   private db: IDBDatabase | null = null
 
   async init(): Promise<void> {
@@ -30,6 +30,8 @@ class OfflineStorage {
           "sync_queue",
           "payment_history",
           "stock_movements",
+          "deals",
+          "activity_logs",
         ]
 
         stores.forEach((storeName) => {

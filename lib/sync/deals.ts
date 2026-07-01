@@ -36,7 +36,10 @@ export async function getDeals(): Promise<any[]> {
     }))
   })
 
-  if (serverData !== null) return serverData
+  if (serverData !== null) {
+    for (const d of serverData) await offlineStorage.save("deals", d as any)
+    return serverData
+  }
 
   console.log("[sync/deals] Using offline cache")
   return await offlineStorage.getAll("deals") as any[]
