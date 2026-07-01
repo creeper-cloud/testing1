@@ -13,7 +13,7 @@ import { Plus, Eye, Download, Search, Calendar, Trash2, X, LayoutGrid, List } fr
 import { useToast } from "@/hooks/use-toast"
 import { syncManager } from "@/lib/sync-manager"
 import { ReceiptImageGenerator } from "@/lib/receipt-image-generator"
-import { getReceiptsWithDetails } from "@/lib/database"
+
 import { useSettings } from "@/components/settings-provider"
 
 export function Receipts() {
@@ -47,7 +47,7 @@ export function Receipts() {
         setLoading(true)
         console.log("[v0] Loading receipts from database...")
 
-        const receiptsData = await getReceiptsWithDetails()
+        const receiptsData = await syncManager.getReceipts()
         console.log("[v0] Loaded receipts:", receiptsData.length)
 
         setReceipts(receiptsData)

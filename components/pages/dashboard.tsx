@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TrendingUp, TrendingDown, Package, Receipt, Users, AlertTriangle, Eye, ShoppingCart, BarChart3, FolderOpen } from "lucide-react"
-import { getDashboardMetrics, getRecentActivity } from "@/lib/database"
+import { syncManager } from "@/lib/sync-manager"
 import { useToast } from "@/hooks/use-toast"
 import { useSettings } from "@/components/settings-provider"
 
@@ -52,7 +52,7 @@ export function Dashboard({ onNavigateToProducts }: { onNavigateToProducts?: () 
     const loadDashboardData = async () => {
       try {
         setLoading(true)
-        const [metricsData, activityData] = await Promise.all([getDashboardMetrics(), getRecentActivity(5)])
+        const [metricsData, activityData] = await Promise.all([syncManager.getDashboardMetrics(), syncManager.getRecentActivity(5)])
 
         setMetrics(metricsData)
         setRecentActivity(activityData)

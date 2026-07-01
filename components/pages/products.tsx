@@ -13,7 +13,7 @@ import { EditProductModal } from "@/components/modals/edit-product-modal"
 import { Search, Filter, Plus, Eye, Edit, Trash2, Grid, List, X } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { syncManager } from "@/lib/sync-manager"
-import { getCategories } from "@/lib/database"
+
 import { useSettings } from "@/components/settings-provider"
 import { useMutation } from "convex/react"
 import { api } from "@convex/_generated/api"
@@ -66,7 +66,7 @@ export function Products({ selectedCategory, onClearCategory }: ProductsProps) {
     const loadData = async () => {
       try {
         setLoading(true)
-        const [productsData, categoriesData] = await Promise.all([syncManager.getProducts(), getCategories()])
+        const [productsData, categoriesData] = await Promise.all([syncManager.getProducts(), syncManager.getCategories()])
 
         // Filter out inactive products and ensure only real database products are shown
         const validProducts = (productsData || []).filter(

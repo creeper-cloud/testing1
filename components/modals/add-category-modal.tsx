@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
-import { addCategory } from "@/lib/database"
+import { syncManager } from "@/lib/sync-manager"
 import { ImageUploader } from "@/components/ui/image-uploader"
 
 interface AddCategoryModalProps {
@@ -31,7 +31,7 @@ export function AddCategoryModal({ onClose, onCategoryAdded }: AddCategoryModalP
     setIsLoading(true)
 
     try {
-      await addCategory({
+      await syncManager.saveCategory({
         name: formData.name.trim(),
         description: formData.description.trim() || undefined,
         image_url: categoryImage[0] || undefined,

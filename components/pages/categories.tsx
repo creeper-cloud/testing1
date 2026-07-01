@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Plus, Package, Trash2, X } from "lucide-react"
 import { AddCategoryModal } from "@/components/modals/add-category-modal"
 import { useToast } from "@/hooks/use-toast"
-import { getCategories, deleteCategory, getProducts, type Category } from "@/lib/database"
+import { type Category } from "@/lib/database"
 import { syncManager } from "@/lib/sync-manager"
 import { useMutation } from "convex/react"
 import { api } from "@convex/_generated/api"
@@ -34,11 +34,11 @@ export function Categories({ onNavigateToProducts }: CategoriesProps) {
   const loadCategories = async () => {
     try {
       setLoading(true)
-      const categoriesData = await getCategories()
+      const categoriesData = await syncManager.getCategories()
 
       const categoriesWithCorrectCount = await Promise.all(
         categoriesData.map(async (category: any) => {
-          const products = await getProducts(category.id)
+          const products = await syncManager.getProducts(category.id)
           return {
             ...category,
             product_count: products.length,
@@ -65,7 +65,7 @@ export function Categories({ onNavigateToProducts }: CategoriesProps) {
 
   const handleViewProducts = async (categoryId: string, categoryName: string) => {
     try {
-      const categoryProducts = await getProducts(categoryId)
+      const categoryProducts = await syncManager.getProducts(categoryId)
 
       if (onNavigateToProducts) {
         onNavigateToProducts(categoryName)
@@ -133,7 +133,6 @@ export function Categories({ onNavigateToProducts }: CategoriesProps) {
     try {
       let count = 0
       for (const id of selectedCategories) {
-        await deleteCategory(id)
         await syncManager.deleteCategory(id)
         count++
       }
